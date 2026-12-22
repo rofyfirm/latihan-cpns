@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Latihan CPNS</title>
+<meta name="claude:search" content="Situs latihan CPNS berbahasa Indonesia: bank soal TIU, TWK, TKP, dan SKB umum dengan koreksi langsung, pembahasan, dan trik cepat. Sebagian soal dibuat ulang dengan angka baru di setiap set. Ada simulasi berwaktu dengan ambang batas, latihan hitung cepat, dan catatan progres. Tampil seperti lembar jawaban komputer biru dengan stabilo kuning. Nama lain: tryout CPNS, simulasi CAT, kuis SKD SKB.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="atas"><a class="merek" href="#beranda">Latihan CPNS</a>
+<nav class="scroll" aria-label="Menu utama">
+<a href="#beranda">Beranda</a><a href="#latihan">Latihan</a><a href="#simulasi">Simulasi</a><a href="#trik">Trik cepat</a><a href="#hitung">Hitung cepat</a><a href="#progres">Progres</a>
+</nav></header>
+
+<main>
+<section id="v-beranda">
+  <div class="pita hero"><div class="isi dua">
+    <div>
+      <h1>Pahami letak salahnya, lalu jawab lebih cepat</h1>
+      <p>Latihan TIU, TWK, TKP, dan SKB umum. Setiap soal langsung dikoreksi, dijelaskan, dan diberi trik untuk mengerjakannya di ruang ujian.</p>
+      <p class="aksi"><a class="tbl kuning" href="#latihan">Mulai latihan</a><a class="tbl garis" href="#simulasi">Coba simulasi</a></p>
+    </div>
+    <div class="lembar" id="soal-hero"></div>
+  </div></div>
+  <div class="pita"><div class="isi">
+    <h2>Target lulus SKD: cukup benar 13 TWK dan 16 TIU, tetapi TKP harus rata-rata 3,7</h2>
+    <div id="target"></div>
+    <p class="kecil">Ambang batas formasi umum CPNS 2026. Ketiganya harus terpenuhi sendiri-sendiri. Cum laude dan diaspora: total 311 dan TIU 85. Penyandang disabilitas dan putra/putri Papua: total 286 dan TIU 60.</p>
+  </div></div>
+  <div class="pita tinta"><div class="isi">
+    <h2>Pembagian 100 menit yang aman untuk 110 soal</h2>
+    <div class="waktu" role="img" aria-label="TWK 15 menit, TKP 35 menit, TIU 42 menit, cek ulang 8 menit">
+      <div style="flex:15"><b>15</b><span>TWK</span></div><div style="flex:35"><b>35</b><span>TKP</span></div><div style="flex:42" class="fokus"><b>42 menit</b><span>TIU</span></div><div style="flex:8"><b>8</b><span>Cek</span></div>
+    </div>
+    <ul class="tiga">
+      <li><b>TWK dan TKP lebih dulu.</b> Keduanya bergantung pada bacaan, jadi kerjakan saat pikiran masih segar dan sisakan waktu terpanjang untuk TIU.</li>
+      <li><b>Tinggalkan soal TIU setelah 90 detik.</b> Tandai ragu-ragu dan lanjutkan. Semua soal TIU bernilai sama, yaitu 5.</li>
+      <li><b>Jangan ada yang kosong.</b> Jawaban salah tidak mengurangi nilai, dan setiap pilihan TKP bernilai minimal 1.</li>
+    </ul>
+    <p class="kecil">Pembagian waktu ini saran, bukan aturan. Ujian resmi tidak membatasi waktu per subtes.</p>
+  </div></div>
+  <div class="pita"><div class="isi">
+    <h2>Pilih materi</h2>
+    <p>Materi bertanda “+ variasi” juga memuat soal yang angka, nama, atau susunannya berubah setiap kali Anda memulai set baru.</p>
+    <div id="materi" class="materi"></div>
+  </div></div>
+</section>
+
+<section id="v-latihan" hidden><div class="pita"><div class="isi kerja">
+  <form id="atur" class="panel">
+    <h1>Latihan</h1>
+    <label for="p-sub">Materi</label><select id="p-sub"></select>
+    <label for="p-mode">Pilih soal</label>
+    <select id="p-mode"><option value="baru">Belum dikerjakan</option><option value="salah">Pernah salah</option><option value="tanda">Ditandai</option></select>
+    <label for="p-n">Jumlah</label>
+    <select id="p-n"><option>5</option><option selected>10</option><option>20</option><option value="999">Semua</option></select>
+    <button class="tbl biru">Mulai set baru</button>
+    <p class="kecil" id="p-info" role="status"></p>
+  </form>
+  <div><div id="p-peta" class="peta"></div><div class="lembar" id="p-soal"></div></div>
+</div></div></section>
+
+<section id="v-simulasi" hidden><div class="pita"><div class="isi" id="sim"></div></div></section>
+
+<section id="v-trik" hidden>
+  <div class="pita hero pendek"><div class="isi"><h1>Trik cepat</h1><p>Bandingkan cara biasa dengan cara cepat, lalu langsung latih di soal yang sesuai.</p>
+  <div class="cari"><label for="t-cari">Cari trik</label><input id="t-cari" type="search" placeholder="Contoh: persen, deret, sila"></div></div></div>
+  <div class="pita"><div class="isi"><div id="t-daftar"></div></div></div>
+</section>
+
+<section id="v-hitung" hidden><div class="pita"><div class="isi sempit" id="drill">
+  <h1>Hitung cepat 60 detik</h1>
+  <p>Soal dibuat acak tanpa batas. Ketik jawaban lalu tekan Enter. Jika salah, trik untuk soal itu langsung muncul.</p>
+  <label for="d-jenis">Jenis</label>
+  <select id="d-jenis"><option value="semua">Campuran</option><option value="persen">Persen istimewa</option><option value="kali">Kali 5, 25, 125</option><option value="sekitar">Kali di sekitar bilangan bulat</option><option value="kuadrat">Kuadrat dan akar</option><option value="deret">Deret angka</option></select>
+  <button class="tbl biru" id="d-mulai">Mulai 60 detik</button>
+  <form id="d-form" class="lembar" autocomplete="off">
+    <div class="d-atas"><span id="d-skor">Benar 0</span><span id="d-waktu">60 detik</span></div>
+    <label id="d-soal" for="d-jawab">37,5% × 640</label>
+    <div class="d-isi"><input id="d-jawab" inputmode="numeric" placeholder="Jawaban" disabled><button class="tbl kuning" id="d-kirim" disabled>Jawab</button></div>
+    <p id="d-pesan" role="status">Tekan “Mulai 60 detik” untuk memulai.</p>
+  </form>
+  <p class="kecil" id="d-rekor"></p>
+</div></div></section>
+
+<section id="v-progres" hidden><div class="pita"><div class="isi">
+  <h1>Progres</h1><div id="prog"></div>
+  <p class="kecil">Progres tersimpan di browser ini saja. Jika data browser dihapus atau Anda berganti perangkat, catatannya tidak ikut.</p>
+  <p class="aksi"><button class="tbl garis" id="hapus">Hapus progres</button></p>
+</div></div></section>
+</main>
+
+<footer class="pita tinta"><div class="isi">
+  <p>Semua soal ditulis khusus untuk latihan ini dan bukan soal resmi atau bocoran. Bobot TKP adalah perkiraan berdasarkan aspek yang dinilai, karena kunci resminya tidak dipublikasikan.</p>
+  <p>Format SKD dan ambang batas mengikuti pemberitaan KepmenPANRB Nomor 674 Tahun 2026: <a href="https://www.liputan6.com/hot/read/8345176/jumlah-soal-cpns-2027">Liputan6</a>, <a href="https://www.metrotvnews.com/read/NgxCldX1-passing-grade-skd-cpns-2026-resmi-ditetapkan-ini-rincian-nilai-twk-tiu-dan-tkp">Metro TV</a>, <a href="https://panduasn.com/artikel/kepmenpanrb-674-2026-passing-grade-skd-cpns">PanduASN</a>. Untuk kepastian, baca pengumuman instansi dan naskah resminya.</p>
+</div></footer>
+<script src="soal-tiu.js"></script><script src="soal-twk-skb.js"></script><script src="soal-tkp.js"></script><script src="soal-tambahan-1.js"></script><script src="soal-tambahan-2.js"></script><script src="variasi.js"></script><script src="trik.js"></script><script src="app.js"></script>
+</body></html>
