@@ -1,12 +1,29 @@
-// Templat variasi lanjutan. Aturannya sama dengan variasi.js: buat(R) → [pertanyaan, pilihan, pembahasan, trik],
-// jawaban benar di urutan pertama, dan null berarti angka acaknya tidak cocok lalu diulang.
+// Templat variasi TIU numerik. Pembantu dan aturan penulisannya ada di js/inti.js.
+
 const bulat = n => Math.abs(n - Math.round(n)) < 1e-9;
-const jamTeks = v => { const m = Math.round(v * 60); return String(Math.floor(m / 60) % 24).padStart(2, '0') + '.' + String(m % 60).padStart(2, '0'); };
 const fpb = (a, b) => b ? fpb(b, a % b) : a;
 const pecah = (a, b) => { const g = fpb(a, b); return b / g === 1 ? String(a / g) : `${a / g}/${b / g}`; };
 const satuan = s => v => angka(v) + ' ' + s;
+const angkaD = n => n.toLocaleString('id-ID', { maximumFractionDigits: 4 });
+const kuanAB = (x, y, c) => kuan(Math.abs(x - y) < 1e-9 ? '=' : x > y ? '>' : '<', c);
 
 /* ---------- Berhitung ---------- */
+templat('persen', 'TIU', 'Berhitung', R => {
+  const [p, a, b] = R.satu([['12,5%', 1, 8], ['37,5%', 3, 8], ['62,5%', 5, 8], ['87,5%', 7, 8], ['16⅔%', 1, 6], ['83⅓%', 5, 6], ['66⅔%', 2, 3]]), k = R.ri(12, 60), n = b * k;
+  return [`${p} × ${angka(n)} = …`, lima(a * k, [[(b - a) * k, `Ini ${angka(n)} dikurangi jawaban yang benar.`], [(a + 1) * k], [n / 10, 'Ini 10% saja.']], angka, k > 30 ? 4 : 2), `${p} = ${a}/${b}. ${angka(n)} ÷ ${b} = ${k}${a > 1 ? `, lalu ${k} × ${a} = ${angka(a * k)}` : ''}.`, `Ubah ${p} menjadi ${a}/${b}. Bagi dulu, baru kali, supaya angkanya tetap kecil.`];
+});
+templat('selisih', 'TIU', 'Berhitung', R => {
+  const s = R.satu([50, 100, 200]), b = R.ri(Math.ceil(s * .1), Math.floor(s * .4)), a = s - b, h = s * (a - b);
+  return [`${a}² − ${b}² = …`, lima(h, [[(a - b) ** 2, `Ini (${a} − ${b})², bukan selisih kuadratnya.`], [a * a, `Ini baru ${a}².`], [s * s, `Ini (${a} + ${b})².`]], angka, s), `(${a} + ${b})(${a} − ${b}) = ${s} × ${a - b} = ${angka(h)}.`, `Jumlahkan dulu: ${a} + ${b} = ${s}. Jika bulat, pakai a² − b² = (a + b)(a − b).`];
+});
+templat('operasi', 'TIU', 'Berhitung', R => {
+  const b = R.ri(3, 9), k = R.ri(4, 12), a = b * k, c = R.ri(2, 6), d = R.ri(5, 15), e = R.ri(2, 9), h = k * c - d + e;
+  return [`${a} ÷ ${b} × ${c} − ${d} + ${e} = …`, h > 0 ? lima(h, [[h - 2 * e, `${d} + ${e} dijumlahkan dulu, padahal kerjakan dari kiri.`]]) : null, `${a} ÷ ${b} = ${k}, ${k} × ${c} = ${k * c}, lalu ${k * c} − ${d} + ${e} = ${h}.`, 'Kali dan bagi setingkat, tambah dan kurang setingkat. Kerjakan yang setingkat dari kiri ke kanan.'];
+});
+templat('cepat', 'TIU', 'Berhitung', R => {
+  const [m, d, z] = R.satu([[25, 4, 100], [125, 8, 1000]]), k = R.ri(6, 24), n = d * k, h = m * n;
+  return [`${m} × ${n} = …`, lima(h, [[k * z * 10, 'Kelebihan satu nol.'], [k * z / 10, 'Kurang satu nol.']], angka, m * 2), `${n} ÷ ${d} = ${k}, lalu ${k} × ${angka(z)} = ${angka(h)}.`, `${m} = ${angka(z)} ÷ ${d}. Bagi ${d}, lalu tambahkan nolnya.`];
+});
 templat('kuadratlima', 'TIU', 'Berhitung', R => {
   const a = R.ri(2, 12), n = a * 10 + 5;
   return [`${n}² = …`, lima(n * n, [[a * a * 100 + 25, `Digit depannya dihitung ${a} × ${a}.`], [(a * (a + 1) + 1) * 100 + 25]], angka, 100), `${a} × ${a + 1} = ${a * (a + 1)}, lalu tempelkan 25: ${angka(n * n)}.`, 'Kuadrat bilangan berakhiran 5: angka depan × (angka depan + 1), lalu tempelkan 25.'];
@@ -41,7 +58,6 @@ templat('bagidesimal', 'TIU', 'Berhitung', R => {
   const [d, m] = R.satu([[.5, 2], [.25, 4], [.125, 8], [.2, 5], [.05, 20]]), n = R.ri(3, 30) / R.satu([1, 2]), h = n * m;
   return [`${angka(n)} ÷ ${angkaD(d)} = …`, lima(h, [[n * d, 'Dikalikan, bukan dibagi.'], [h * 10, 'Letak koma bergeser.'], [h / 10, 'Letak koma bergeser.']], angka, m), `Membagi dengan ${angkaD(d)} sama dengan mengalikan ${m}: ${angka(n)} × ${m} = ${angka(h)}.`, 'Hafalkan: ÷ 0,5 = × 2, ÷ 0,25 = × 4, ÷ 0,125 = × 8, ÷ 0,2 = × 5, ÷ 0,05 = × 20.'];
 });
-const angkaD = n => n.toLocaleString('id-ID', { maximumFractionDigits: 4 });
 templat('linear', 'TIU', 'Berhitung', R => {
   const x = R.ri(2, 15), a = R.ri(4, 9), c = R.ri(1, a - 1), b = R.ri(2, 20), d = a * x - b - c * x; if (d === 0) return null;
   const s = d > 0 ? `+ ${d}` : `− ${-d}`;
@@ -57,6 +73,28 @@ templat('akarjumlah', 'TIU', 'Berhitung', R => {
 });
 
 /* ---------- Deret ---------- */
+templat('naik', 'TIU', 'Deret', R => {
+  const d0 = R.ri(1, 6), t = R.ri(1, 5), s = [R.ri(2, 20)]; for (let i = 0; i < 6; i++) s.push(s[i] + d0 + t * i);
+  const d = i => s[i + 1] - s[i];
+  return [s.slice(0, 6).join(', ') + ', …', lima(s[6], [[s[5] + d(4), `Selisihnya dianggap tetap ${d(4)}.`], [s[6] + d(5) + t, 'Ini suku sesudahnya.']]), `Selisihnya ${[0, 1, 2, 3, 4].map(d).join(', ')}, jadi berikutnya ${d(5)}. ${s[5]} + ${d(5)} = ${s[6]}.`, `Selisih dari selisihnya tetap ${t}. Tulis dua baris selisih, lalu lanjutkan dari bawah.`];
+});
+templat('selang', 'TIU', 'Deret', R => {
+  const a = R.ri(2, 12), b = R.ri(20, 40), p = R.ri(2, 7), q = -R.ri(1, 4), s = []; for (let i = 0; i < 4; i++) s.push(a + p * i, b + q * i);
+  return [s.slice(0, 7).join(', ') + ', …', lima(s[7], [[s[6] + p, 'Ini lanjutan deret posisi ganjil.'], [s[5], 'Ini suku genap sebelumnya.']]), `Posisi ganjil: ${[0, 2, 4, 6].map(i => s[i]).join(', ')} (naik ${p}). Posisi genap: ${[1, 3, 5].map(i => s[i]).join(', ')} (turun ${-q}), lalu ${s[7]}.`, 'Angkanya naik turun, jadi baca dengan melompati satu angka. Suku ke-8 termasuk deret genap.'];
+});
+templat('ganti', 'TIU', 'Deret', R => {
+  const m = R.ri(2, 3), k = R.ri(2, 6), s = [R.ri(k + 1, 9)]; for (let i = 0; i < 6; i++) s.push(i % 2 ? s[i] - k : s[i] * m);
+  return [s.slice(0, 6).join(', ') + ', …', lima(s[6], [[s[5] * m, `Giliran operasinya kurang ${k}, bukan kali ${m}.`], [s[5] + k, 'Tandanya terbalik.']], angka, 2), `Operasinya bergantian: ×${m}, −${k}. Giliran berikutnya −${k}: ${s[5]} − ${k} = ${s[6]}.`, `Lihat pasangan ${s[0]}→${s[1]} dan ${s[2]}→${s[3]}. Keduanya dikali ${m}, jadi di antaranya ada operasi lain.`];
+});
+templat('fibo', 'TIU', 'Deret', R => {
+  const s = [R.ri(1, 6), R.ri(3, 9)]; while (s.length < 7) s.push(s.at(-1) + s.at(-2));
+  return [s.slice(0, 6).join(', ') + ', …', lima(s[6], [[s[5] + s[3], 'Yang dijumlahkan melewati satu suku.'], [s[5] * 2, 'Dianggap berlipat dua.']]), `Setiap suku adalah jumlah dua suku sebelumnya: ${s[4]} + ${s[5]} = ${s[6]}.`, 'Jika selisihnya mengulang angka dari deret itu sendiri, polanya penjumlahan dua suku sebelumnya.'];
+});
+templat('huruf', 'TIU', 'Deret', R => {
+  const d = R.ri(1, 3), s = [R.ri(1, 5)]; for (let i = 0; i < 5; i++) s.push(s[i] + d + (i % 2 ? 1 : 0));
+  const H = n => String.fromCharCode(64 + n), x = s[5], l = [x, x + 1, x - 1, x + 2, x - 2];
+  return [s.slice(0, 5).map(H).join(', ') + ', …', l.map(H), `Angkanya ${s.slice(0, 5).join(', ')}. Lompatannya bergantian ${d} dan ${d + 1}, jadi berikutnya +${s[5] - s[4]} = ${x}, yaitu ${H(x)}.`, 'Pakai patokan E5, J10, O15, T20, Y25 untuk mengubah huruf ke angka dengan cepat.'];
+});
 templat('kalitetap', 'TIU', 'Deret', R => {
   const m = R.satu([2, 3, 4]), a = R.ri(1, 6), s = [a]; for (let i = 0; i < 5; i++) s.push(s[i] * m);
   return [s.slice(0, 5).map(angka).join(', ') + ', …', lima(s[5], [[s[4] + s[4] - s[3], 'Selisihnya dianggap tetap.'], [s[4] * (m + 1), `Dikalikan ${m + 1}.`], [s[4] + s[3], 'Dianggap penjumlahan dua suku.']], angka, m * 4), `Setiap suku dikali ${m}: ${angka(s[4])} × ${m} = ${angka(s[5])}.`, 'Bagi suku kedua dengan suku pertama, lalu cek sekali lagi pada pasangan berikutnya.'];
@@ -101,7 +139,18 @@ templat('duasuku', 'TIU', 'Deret', R => {
 });
 
 /* ---------- Perbandingan kuantitatif ---------- */
-const kuanAB = (x, y, c) => kuan(Math.abs(x - y) < 1e-9 ? '=' : x > y ? '>' : '<', c);
+templat('tukar', 'TIU', 'Perbandingan kuantitatif', R => {
+  const a = R.ri(3, 19) * 4 + 1, b = R.ri(3, 17) * 5, g = R.satu([0, 0, 5, -5]), x = a * b, y = b * (a + g);
+  return [`x = ${a}% dari ${b}<br>y = ${b}% dari ${a + g}`, kuan(x === y ? '=' : x > y ? '>' : '<'), `x = ${a} × ${b} ÷ 100 = ${angka(x / 100)}. y = ${b} × ${a + g} ÷ 100 = ${angka(y / 100)}.`, g ? `${a}% dari ${b} sama dengan ${b}% dari ${a}. Jadi cukup bandingkan ${a} dengan ${a + g}.` : 'a% dari b selalu sama dengan b% dari a, jadi tidak perlu dihitung.'];
+});
+templat('pecahan', 'TIU', 'Perbandingan kuantitatif', R => {
+  const k = R.ri(2, 5), a = R.ri(9, 20), b = a + R.ri(1, 6), t = R.satu([0, 1]), P = n => `${n}/${n + k}`;
+  return [`x = ${P(t ? b : a)}<br>y = ${P(t ? a : b)}`, kuan(t ? '>' : '<', { '=': 'Selisih pembilang dan penyebutnya sama, tetapi nilainya berbeda.' }), `Keduanya kurang dari 1. ${P(a)} kurang ${k}/${a + k}, dan ${P(b)} kurang ${k}/${b + k}. Kekurangan ${P(b)} lebih kecil, jadi nilainya lebih besar.`, 'Selisih pembilang dan penyebut sama dan nilainya di bawah 1: yang angkanya lebih besar nilainya lebih besar.'];
+});
+templat('akar', 'TIU', 'Perbandingan kuantitatif', R => {
+  const n = R.ri(4, 15), t = R.ri(0, 2), s = ['', 'x > 0<br>', 'x < 0<br>'][t];
+  return [`${s}x² = ${n * n}<br>y = ${n}`, kuan(['?', '=', '<'][t], t ? { '?': 'Tanda x sudah ditentukan, jadi nilainya pasti.' } : { '=': `x juga bisa −${n}.` }), t === 0 ? `x bisa ${n} atau −${n}, jadi hubungannya tidak pasti.` : `x bisa ${n} atau −${n}, tetapi syaratnya hanya mengizinkan x = ${t === 1 ? n : '−' + n}.`, 'Setiap x² punya dua akar. Cari syarat seperti x > 0 atau x < 0 sebelum menjawab “tidak dapat ditentukan”.'];
+});
 templat('silang', 'TIU', 'Perbandingan kuantitatif', R => {
   const b = R.ri(5, 13), d = R.ri(5, 13), a = R.ri(2, b - 1), c = Math.max(1, Math.min(d - 1, Math.round(a * d / b) + R.ri(-1, 1))); if (b === d) return null;
   return [`x = ${a}/${b}<br>y = ${c}/${d}`, kuanAB(a * d, c * b), `Kali silang: ${a} × ${d} = ${a * d} dan ${c} × ${b} = ${c * b}. Jadi x ${a * d === c * b ? '=' : a * d > c * b ? '>' : '<'} y.`, 'Kalikan pembilang kiri dengan penyebut kanan, lalu sebaliknya. Yang lebih besar menunjukkan pecahan yang lebih besar.'];
@@ -133,6 +182,46 @@ templat('bidang', 'TIU', 'Perbandingan kuantitatif', R => {
 });
 
 /* ---------- Soal cerita ---------- */
+templat('rata', 'TIU', 'Soal cerita', R => {
+  const n = R.ri(6, 24), a = R.ri(65, 78), d = R.satu([1, 1, 2, -1]), h = a + d + n * d;
+  if (h > 100 || h < 40) return null;
+  return [`Rata-rata nilai ${n} peserta adalah ${a}. Setelah nilai seorang peserta baru digabungkan, rata-ratanya menjadi ${a + d}. Berapa nilai peserta baru itu?`, lima(h, [[a + n * d, 'Kenaikan untuk peserta baru sendiri belum dihitung.'], [a + d, 'Nilai ini tidak akan mengubah rata-rata.'], [a + 2 * d]]), `Total baru ${n + 1} × ${a + d} = ${angka((n + 1) * (a + d))}. Total lama ${n} × ${a} = ${angka(n * a)}. Selisihnya ${h}.`, `Rata-rata baru + (jumlah lama × perubahan) = ${a + d} + ${n} × (${d < 0 ? '−1' : d}) = ${h}.`];
+});
+templat('pekerja', 'TIU', 'Soal cerita', R => {
+  const y = R.satu([10, 12, 15, 16, 20]), k = R.ri(2, 5), p = R.ri(2, 4), x = y * (k + 1) / k; if (!Number.isInteger(x)) return null;
+  const awal = k * p, tot = (k + 1) * p;
+  return [`Sebuah pekerjaan selesai dalam ${x} hari oleh ${awal} orang. Agar selesai dalam ${y} hari, berapa pekerja yang harus ditambahkan?`, lima(p, [[tot, 'Ini jumlah total pekerja, bukan tambahannya.'], [x - y, 'Ini selisih harinya.']]), `Beban ${awal} × ${x} = ${awal * x} orang-hari. Untuk ${y} hari perlu ${tot} orang, jadi tambahannya ${tot} − ${awal} = ${p}.`, 'Hari berkurang, pekerja bertambah (berbalik nilai). Garis bawahi kata “ditambahkan” sebelum memilih.'];
+});
+templat('laju', 'TIU', 'Soal cerita', R => {
+  const [a, b, h] = R.satu([[60, 40, 48], [30, 20, 24], [90, 60, 72], [60, 30, 40], [80, 48, 60], [70, 30, 42], [45, 30, 36], [100, 60, 75], [120, 80, 96], [60, 20, 30]]), n = R.satu(NAMA_ORANG);
+  return [`${n} pergi dengan kecepatan ${a} km/jam dan pulang melalui jalan yang sama dengan kecepatan ${b} km/jam. Berapa kecepatan rata-ratanya untuk seluruh perjalanan?`, lima(h, [[(a + b) / 2, 'Ini rata-rata biasa. Waktu tempuh pulang lebih lama, jadi tidak seimbang.']], v => angka(v) + ' km/jam', 3), `Rata-rata = jarak total ÷ waktu total = 2 × ${a} × ${b} ÷ (${a} + ${b}) = ${h} km/jam.`, `Hasilnya selalu di bawah rata-rata biasa (${angka((a + b) / 2)}). Coret semua pilihan yang sama atau lebih besar.`];
+});
+templat('papasan', 'TIU', 'Soal cerita', R => {
+  const a = R.ri(4, 8) * 10, b = R.ri(4, 9) * 10, w = R.satu([1.5, 2, 2.5, 3]), j = R.ri(6, 9), d = (a + b) * w, jam = v => { const m = Math.round(v * 60); return String(Math.floor(m / 60)).padStart(2, '0') + '.' + String(m % 60).padStart(2, '0'); };
+  const [p, q] = R.kocok(NAMA_ORANG);
+  return [`Jarak dua kota ${d} km. Pukul ${jam(j)} ${p} berangkat dari kota pertama dengan kecepatan ${a} km/jam, dan pada saat yang sama ${q} berangkat dari kota kedua menuju ${p} dengan kecepatan ${b} km/jam. Pukul berapa mereka berpapasan?`, lima(j + w, [[j + w + 1, 'Kelebihan satu jam.'], [j + w - .5]], jam, .25), `Keduanya mendekat, jadi kecepatannya dijumlahkan: ${a + b} km/jam. ${d} ÷ ${a + b} = ${angka(w)} jam, jadi mereka bertemu pukul ${jam(j + w)}.`, 'Berlawanan arah dijumlahkan, searah dikurangkan. Ingat 0,5 jam adalah 30 menit, bukan 50 menit.'];
+});
+templat('diskon', 'TIU', 'Soal cerita', R => {
+  const a = R.satu([10, 20, 30, 40, 50]), b = R.satu([10, 20]), h = R.ri(2, 12) * 1e5, k = h * (100 - a) * (100 - b) / 1e4, x = R.satu(['Jaket', 'Tas', 'Kipas angin', 'Sepatu', 'Printer', 'Meja kerja']);
+  return [`${x} seharga ${rp(h)} mendapat diskon ${a}%, lalu diskon tambahan ${b}%. Berapa harga yang harus dibayar?`, lima(k, [[h * (100 - a - b) / 100, `Diskon dijumlahkan menjadi ${a + b}%, padahal diskon kedua dihitung dari harga baru.`], [h * (100 - a) / 100, 'Ini baru diskon pertama.'], [h - k, 'Ini besar potongannya, bukan yang dibayar.']], rp, h / 50), `${rp(h)} × ${100 - a}% = ${rp(h * (100 - a) / 100)}. Lalu × ${100 - b}% = ${rp(k)}.`, `Kalikan sisa persennya: ${angka((100 - a) / 100)} × ${angka((100 - b) / 100)} = ${angka((100 - a) * (100 - b) / 1e4)}. Cukup sekali kali dengan harga awal.`];
+});
+templat('untung', 'TIU', 'Soal cerita', R => {
+  const p = R.satu([10, 20, 25, 30, 40, 50, 60]), b = R.ri(3, 20) * 2e4, j = b * (100 + p) / 100;
+  return [`Sebuah barang dibeli ${rp(b)} dan dijual ${rp(j)}. Persentase keuntungannya adalah …`, lima(p, [[Math.round(p / (100 + p) * 100), 'Dibagi harga jual, padahal pembaginya harga beli.'], [100 - p]], v => v + '%', 5), `Untung ${rp(j - b)}. ${rp(j - b)} ÷ ${rp(b)} = ${p}%.`, 'Persentase untung selalu dibagi harga beli. Pilihan yang sedikit lebih kecil biasanya hasil membagi dengan harga jual.'];
+});
+templat('bersama', 'TIU', 'Soal cerita', R => {
+  const [a, b, h] = R.satu([[3, 6, 2], [4, 12, 3], [6, 12, 4], [10, 15, 6], [5, 20, 4], [12, 24, 8], [20, 30, 12], [8, 24, 6], [6, 30, 5], [10, 40, 8], [15, 30, 10]]), [p, q] = R.kocok(NAMA_ORANG);
+  return [`${p} dapat menyelesaikan pekerjaan dalam ${a} jam, sedangkan ${q} dalam ${b} jam. Jika bekerja bersama, pekerjaan selesai dalam …`, lima(h, [[(a + b) / 2, 'Ini rata-rata. Bekerja bersama pasti lebih cepat dari yang tercepat.'], [a + b, 'Waktunya dijumlahkan.'], [b - a]], v => angka(v) + ' jam'), `Per jam: 1/${a} + 1/${b} = 1/${h}. Jadi selesai dalam ${h} jam.`, `Kali dibagi jumlah: ${a} × ${b} ÷ ${a + b} = ${h}. Hasilnya harus di bawah ${a} jam.`];
+});
+templat('himpunan', 'TIU', 'Soal cerita', R => {
+  const k = R.ri(5, 15), a = k + R.ri(6, 20), b = k + R.ri(6, 20), t = R.ri(2, 9), n = a + b - k + t, [x, y] = R.satu([['kopi', 'teh'], ['bulu tangkis', 'futsal'], ['bahasa Inggris', 'komputer'], ['membaca', 'menulis']]);
+  return [`Dari ${n} pegawai, ${a} orang menyukai ${x}, ${b} orang menyukai ${y}, dan ${t} orang tidak menyukai keduanya. Berapa orang yang menyukai keduanya?`, lima(k, [[a + b - n, `${t} orang yang tidak menyukai keduanya belum diperhitungkan.`], [n - t, 'Ini jumlah yang menyukai minimal satu.'], [a - k, `Ini yang hanya menyukai ${x}.`]]), `Minimal satu: ${n} − ${t} = ${n - t}. Keduanya: ${a} + ${b} − ${n - t} = ${k}.`, 'Keduanya = A + B + tidak keduanya − total. Satu baris hitungan, tanpa diagram.'];
+});
+templat('banding', 'TIU', 'Soal cerita', R => {
+  const [a, b] = R.satu([[2, 3], [3, 5], [4, 7], [5, 8], [3, 7], [2, 5], [5, 9]]), k = R.ri(3, 9), [p, q] = R.kocok(NAMA_ORANG), t = R.satu([0, 1]);
+  const h = t ? (a + b) * k : (b - a) * k;
+  return [`Perbandingan uang ${p} dan ${q} adalah ${a} : ${b}. ${t ? `Selisih uang mereka Rp${(b - a) * k}.000` : `Jumlah uang mereka Rp${(a + b) * k}.000`}. Berapa ${t ? 'jumlah' : 'selisih'} uang mereka?`, lima(h * 1000, [[a * k * 1000, `Ini uang ${p}.`], [b * k * 1000, `Ini uang ${q}.`], [k * 1000, 'Ini nilai satu bagian.']], rp, 2000), `${t ? `Selisih ${b - a} bagian` : `Jumlah ${a + b} bagian`}, jadi satu bagian Rp${k}.000. ${t ? `Jumlahnya ${a + b}` : `Selisihnya ${b - a}`} bagian, yaitu ${rp(h * 1000)}.`, 'Cari nilai satu bagian, lalu langsung kalikan dengan bagian yang ditanya. Uang masing-masing tidak perlu dihitung.'];
+});
 templat('umur', 'TIU', 'Soal cerita', R => {
   const a = R.ri(5, 14), m = R.satu([3, 4, 5]), n = m - 1, t = a * (m - n) / (n - 1); if (!Number.isInteger(t) || t < 2 || m * a > 65) return null;
   return [`Umur ayah sekarang ${m} kali umur anaknya. ${t} tahun lagi, umur ayah ${n} kali umur anaknya. Umur anak sekarang adalah …`, lima(a, [[a + t, `Ini umur anak ${t} tahun lagi.`], [a * m, 'Ini umur ayah sekarang.']], satuan('tahun')), `${m}a + ${t} = ${n}(a + ${t}), jadi a = ${n * t} − ${t} = ${a}.`, `Uji pilihan. ${a} dan ${m * a}, lalu ${t} tahun lagi ${a + t} dan ${m * a + t}: ${m * a + t} = ${n} × ${a + t}.`];
@@ -210,159 +299,4 @@ templat('tukaruang', 'TIU', 'Soal cerita', R => {
 templat('bangun', 'TIU', 'Soal cerita', R => {
   const a = R.satu([10, 20, 30, 40, 50]), b = R.satu([10, 20, 30, -10, -20]), h = a + b + a * b / 100; if (h <= 0 || !Number.isInteger(h)) return null;
   return [`Panjang sebuah persegi panjang bertambah ${a}% dan lebarnya ${b > 0 ? 'bertambah' : 'berkurang'} ${Math.abs(b)}%. Luasnya bertambah …`, lima(h, [[a + b, 'Persentasenya hanya dijumlahkan.'], [100 + h, 'Ini luas baru terhadap luas lama.'], [Math.abs(a * b / 100), 'Ini hanya hasil kali kedua persen.']], v => v + '%'), `${angka(1 + a / 100)} × ${angka(1 + b / 100)} = ${angka(1 + h / 100)}, jadi bertambah ${h}%.`, `Rumus cepat: a + b + ab/100 = ${a} ${b < 0 ? '−' : '+'} ${Math.abs(b)} ${b < 0 ? '−' : '+'} ${Math.abs(a * b / 100)} = ${h}.`];
-});
-
-/* ---------- Silogisme dan analitis ---------- */
-templat('kontraposisi', 'TIU', 'Silogisme', R => {
-  const [p, np, q, nq] = R.satu(SYARAT);
-  return [`Pernyataan yang setara dengan “Jika ${p}, maka ${q}” adalah …`, [`Jika ${nq}, maka ${np}`, `Jika ${q}, maka ${p}|Ini konvers dan tidak setara.`, `Jika ${np}, maka ${nq}|Ini invers dan tidak setara.`, `${Besar(p)} dan ${nq}|Ini justru ingkarannya.`, `Jika ${p}, maka ${nq}|Ini bertentangan.`], 'Kontraposisi selalu setara: jika akibatnya tidak terjadi, syaratnya pasti tidak terjadi.', 'Balik urutannya dan ingkari keduanya. Kerjakan dua-duanya, jangan hanya salah satu.'];
-});
-templat('ingkaran', 'TIU', 'Silogisme', R => {
-  const [a, b, nb] = R.satu([['pegawai', 'hadir', 'tidak hadir'], ['peserta', 'membawa alat tulis', 'tidak membawa alat tulis'], ['kendaraan dinas', 'laik jalan', 'tidak laik jalan'], ['laporan', 'sudah diperiksa', 'belum diperiksa'], ['warga', 'mengikuti kerja bakti', 'tidak mengikuti kerja bakti'], ['lampu jalan', 'menyala', 'tidak menyala']]), t = R.ri(0, 1);
-  return t ? [`Ingkaran dari “Semua ${a} ${b}” adalah …`, [`Ada ${a} yang ${nb}`, `Semua ${a} ${nb}|Ini terlalu kuat. Satu saja sudah cukup.`, `Ada ${a} yang ${b}|Pernyataan ini tidak membantah.`, `Tidak ada ${a} yang ${nb}|Ini sama dengan pernyataan semula.`, `Sebagian besar ${a} ${b}|Jumlahnya tidak menjadi ukuran.`], `“Semua” gugur jika ada satu ${a} yang ${nb}.`, '“Semua” diingkari dengan “ada yang tidak”.'] : [`Ingkaran dari “Ada ${a} yang ${b}” adalah …`, [`Semua ${a} ${nb}`, `Ada ${a} yang ${nb}|Pernyataan ini bisa benar bersama pernyataan semula.`, `Semua ${a} ${b}|Ini justru memperkuat.`, `Sebagian ${a} ${nb}|Ini belum membantah.`, `Tidak semua ${a} ${b}|Masih mungkin ada yang ${b}.`], `“Ada yang ${b}” hanya salah jika tidak satu pun ${b}.`, '“Ada” atau “sebagian” diingkari dengan “semua tidak”.'];
-});
-templat('atau', 'TIU', 'Silogisme', R => {
-  const [k, a, b] = R.satu([['Rapat diadakan', 'di aula', 'di ruang sidang'], ['Rombongan berangkat', 'naik kereta', 'naik bus'], ['Laporan disimpan', 'di lemari besi', 'di ruang arsip'], ['Pelatihan dimulai', 'pada hari Senin', 'pada hari Rabu'], ['Dokumen dikirim', 'lewat pos', 'lewat surel']]), t = R.ri(0, 1), [x, y] = t ? [a, b] : [b, a], w = k.split(' '), kk = w[0] + ' tidak ' + w.slice(1).join(' ');
-  return [`${k} ${a} atau ${b}.<br>${kk} ${x}.<br><br>Simpulan yang tepat adalah …`, [`${k} ${y}`, `${kk} ${y}|Salah satunya harus terjadi.`, `${k} ${a} dan ${b}|Bertentangan dengan premis kedua.`, `${w[0]} dibatalkan|Tidak ada dalam premis.`, 'Tidak dapat ditarik simpulan|Satu kemungkinan sudah gugur.'], 'Hanya ada dua kemungkinan. Jika satu gugur, yang lain pasti.', '“Atau” ditambah satu penyangkalan berarti pilih sisanya.'];
-});
-templat('rantai', 'TIU', 'Silogisme', R => {
-  const L = R.satu([[['anggaran cair', 'anggaran tidak cair'], ['jalan diperbaiki', 'jalan tidak diperbaiki'], ['waktu tempuh berkurang', 'waktu tempuh tidak berkurang']], [['hujan turun terus', 'hujan tidak turun terus'], ['sungai meluap', 'sungai tidak meluap'], ['warga mengungsi', 'warga tidak mengungsi']], [['pelatihan diadakan', 'pelatihan tidak diadakan'], ['petugas menguasai aplikasi', 'petugas tidak menguasai aplikasi'], ['pelayanan lebih cepat', 'pelayanan tidak lebih cepat']]]), t = R.ri(0, 2), [a, b, c] = L, k = 'Tidak dapat ditarik simpulan yang pasti';
-  const d = [[a[0], [Besar(c[0]), Besar(c[1]) + '|Bertentangan dengan rantainya.', Besar(b[1]) + '|Bertentangan dengan premis pertama.', `Belum tentu ${b[0]}|Syaratnya terpenuhi.`, k + '|Rantainya lengkap.'], `${Besar(a[0])} → ${b[0]} → ${c[0]}.`], [c[1], [Besar(a[1]), Besar(a[0]) + '|Jika ini terjadi, ujung rantainya pasti terjadi.', Besar(b[0]) + '|Bertentangan dengan premis kedua.', `Belum tentu ${a[1]}|Ujung rantainya disangkal, jadi pasti.`, k + '|Rantainya bisa ditelusuri mundur.'], `${Besar(c[1])} → ${b[1]} → ${a[1]}.`], [c[0], [k, Besar(a[0]) + '|Akibatnya bisa muncul karena sebab lain.', Besar(b[0]) + '|Ini juga tidak bisa dipastikan.', Besar(a[1]) + '|Ini juga tidak bisa dipastikan.', Besar(b[1]) + '|Ini juga tidak bisa dipastikan.'], 'Yang diketahui hanya ujungnya. Rantai tidak boleh dibaca dari belakang tanpa penyangkalan.']][t];
-  return [`Jika ${a[0]}, maka ${b[0]}.<br>Jika ${b[0]}, maka ${c[0]}.<br>${Besar(d[0])}.<br><br>Simpulan yang tepat adalah …`, d[1], d[2], 'Maju jika syarat pertama terjadi. Mundur sambil mengingkari jika ujungnya tidak terjadi. Selain itu, tidak ada simpulan.'];
-});
-templat('jadwal', 'TIU', 'Analitis', R => {
-  const D = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'], K = R.kocok(['Keuangan', 'Umum', 'Hukum', 'Humas', 'Kepegawaian', 'Perencanaan']).slice(0, 5), i = R.ri(1, 4), j = R.kocok([0, 1, 2, 3, 4].filter(x => x !== i && x !== i - 1));
-  const p = [`Bagian ${K[i - 1]} rapat tepat sehari sebelum Bagian ${K[i]}.`, `Bagian ${K[j[0]]} rapat pada hari ${D[j[0]]}.`, `Bagian ${K[j[1]]} rapat pada hari ${D[j[1]]}.`], sisa = [0, 1, 2, 3, 4].filter(x => x !== j[0] && x !== j[1]);
-  // cari semua susunan yang memenuhi petunjuk; pakai hanya jika tunggal
-  const cara = []; for (let a = 0; a < 4; a++) if (sisa.includes(a) && sisa.includes(a + 1)) cara.push(a); if (cara.length !== 1) return null;
-  const t = R.satu([i, i - 1, j[2]]);
-  return [`Lima bagian (${[...K].sort().join(', ')}) mengadakan rapat pada Senin sampai Jumat, satu bagian per hari. ${R.kocok(p).join(' ')}<br><br>Bagian ${K[t]} rapat pada hari …`, [D[t], ...D.filter((_, n) => n !== t)], `Setelah dua hari terisi, tersisa ${sisa.map(x => D[x]).join(', ')}. Bagian ${K[i - 1]} dan ${K[i]} harus berurutan, jadi menempati ${D[i - 1]} dan ${D[i]}. Bagian ${K[j[2]]} mendapat ${D[j[2]]}.`, 'Isi hari yang disebut pasti dulu. Pasangan yang berurutan biasanya hanya muat di satu tempat.'];
-});
-templat('posisi', 'TIU', 'Analitis', R => {
-  const n = R.ri(18, 45), a = R.ri(4, n - 6), t = R.ri(0, 1), h = n - a + 1, o = R.satu(NAMA_ORANG); if (h === a) return null;
-  return t ? [`Dalam sebuah barisan, ${o} berada di urutan ke-${a} dari depan dan ke-${h} dari belakang. Banyak orang dalam barisan itu adalah …`, lima(n, [[n + 1, `${o} dihitung dua kali.`], [n - 1, 'Dikurangi dua, padahal cukup satu.']]), `${a} + ${h} − 1 = ${n}.`, 'Jumlah = posisi depan + posisi belakang − 1, karena orangnya dihitung dua kali.'] : [`Barisan terdiri atas ${n} orang. ${o} berada di urutan ke-${a} dari depan. Urutannya dari belakang adalah ke-…`, lima(h, [[n - a, 'Lupa ditambah 1.'], [h + 1]]), `${n} − ${a} + 1 = ${h}.`, 'Uji versi kecil: dari 3 orang, urutan ke-1 dari depan adalah ke-3 dari belakang (3 − 1 + 1).'];
-});
-templat('polakode', 'TIU', 'Analitis', R => {
-  const p = R.ri(2, 4), q = R.satu([-3, -2, -1, 1, 2, 3]), t = R.ri(0, 1), f = x => t ? x * x + q : p * x + q, [a, b, c, d] = R.kocok([2, 3, 4, 5, 6, 7, 8, 9]), L = [a, b, c].sort((x, y) => x - y);
-  return [`Sebuah mesin mengubah angka dengan aturan yang sama: ${L.map(x => `${x} → ${f(x)}`).join(', ')}. Angka ${d} akan menjadi …`, lima(f(d), [[t ? d * d : p * d, `Lupa ${q > 0 ? 'ditambah' : 'dikurangi'} ${Math.abs(q)}.`], [t ? d * d - q : p * d - q, 'Tandanya terbalik.']]), `Aturannya ${t ? 'kuadrat' : `kali ${p}`} lalu ${q > 0 ? 'tambah' : 'kurang'} ${Math.abs(q)}: ${t ? d * d : p * d} ${q > 0 ? '+' : '−'} ${Math.abs(q)} = ${f(d)}.`, 'Tebak aturan dari satu pasangan, lalu uji pada dua pasangan lain sebelum memakainya.'];
-});
-
-/* ---------- Figural ---------- */
-const tikFS = 'Gambar berikutnya adalah …', tikFA = 'Gambar 1 berubah menjadi gambar 2. Dengan aturan yang sama, gambar 3 berubah menjadi …', tikFB = 'Manakah gambar yang tidak sekelompok dengan yang lain?', tikFK = 'Gambar yang tepat untuk mengisi kotak kosong adalah …';
-const w360 = x => ((x % 360) + 360) % 360;
-templat('sudut', 'TIU', 'Figural', R => {
-  const a = R.ri(0, 3), d = R.satu([1, 3]), I = R.kocok([0, 3, 4]).slice(0, 2), f = i => ({ s: 4, c: (a + d * i) % 4, i: I[i % 2] }), b = f(4);
-  return [{ teks: tikFS, baris: [0, 1, 2, 3].map(f).concat('?') }, [b, { ...b, i: I[1] }, { ...b, c: (b.c + 1) % 4 }, { ...b, c: (b.c + 3) % 4 }, { ...b, c: (b.c + 2) % 4, i: I[1] }], `Titik bergerak ${d === 1 ? 'searah' : 'berlawanan arah'} jarum jam dari sudut ke sudut, dan bentuk di tengah bergantian.`, 'Setelah empat langkah titik kembali ke sudut awal, dan bentuk tengah pada gambar kelima sama dengan gambar pertama.'];
-});
-templat('tukarisi', 'TIU', 'Figural', R => {
-  const [a, b, c, d] = R.kocok([0, 3, 4, 5, 6]), t = R.ri(0, 1), g = t ? { g: 1 } : {};
-  return [{ teks: tikFA, baris: [{ s: a, i: b, ...g }, { s: b, i: a }, ':', { s: c, i: d, ...g }, '?'] }, [{ s: d, i: c }, { s: d, i: c, g: 1 }, { s: c, i: d }, { s: d, i: a }, { s: b, i: c }], `Bentuk luar dan dalam bertukar tempat${t ? ', dan bentuk dalam berubah menjadi putih' : ''}.`, 'Sebutkan dengan kata: “A berisi B” menjadi “B berisi A”. Setelah itu cek warnanya.'];
-});
-templat('putaranalogi', 'TIU', 'Figural', R => {
-  const [x, y] = R.kocok(BENDA), d = R.satu([90, 180, 270]), a = R.ri(0, 3) * 90, b = R.ri(0, 3) * 90, f = (o, r) => ({ ...o, r: w360(r) }), h = b + d;
-  return [{ teks: tikFA, baris: [f(x, a), f(x, a + d), ':', f(y, b), '?'] }, [f(y, h), f(y, h + 90), f(y, h + 180), f(y, h + 270), f(y, h + 45)], `Gambar berputar ${d === 270 ? '90° berlawanan arah' : d + '° searah'} jarum jam.`, 'Tentukan putaran dari satu ujung gambar pertama, lalu terapkan pada ujung gambar ketiga.'];
-});
-templat('titiksisi', 'TIU', 'Figural', R => {
-  const k = R.satu([-1, 0]), S = R.kocok([3, 4, 5, 6]), x = R.satu([3, 4, 5]), sal = R.satu([1, -2].map(z => x + k + z).filter(z => z > 0 && z <= 6)), beda = { s: x, d: sal }, sama = S.map(s => ({ s, d: s + k }));
-  return [{ teks: tikFB, baris: [] }, [beda, ...sama], k ? 'Pada empat gambar, titik kurang satu dari banyak sisi. Satu gambar melanggar aturan itu.' : 'Pada empat gambar, titik sama banyak dengan sisi. Satu gambar melanggar aturan itu.', 'Tulis pasangan sisi dan titik di setiap gambar, lalu bandingkan selisihnya.'];
-});
-templat('kisiputar', 'TIU', 'Figural', R => {
-  const o = R.satu(BENDA), a = R.ri(0, 7) * 45, k = R.satu([45, 90]), b = R.satu([45, 90, 135]), f = (r, c) => ({ ...o, r: w360(a + b * r + k * c) }), g = []; for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) g.push(r + c === 4 ? '?' : f(r, c)); const h = f(2, 2).r;
-  return [{ teks: tikFK, kisi: g }, [{ ...o, r: h }, ...R.kocok([45, 90, 135, 180, 225, 270, 315]).slice(0, 4).map(z => ({ ...o, r: w360(h + z) }))], `Setiap langkah ke kanan memutar gambar ${k}° searah jarum jam.`, 'Kerjakan baris terakhir saja: lanjutkan putaran dari kotak kedua ke kotak ketiga. Kolom dipakai untuk mengecek.'];
-});
-templat('gabung', 'TIU', 'Figural', R => {
-  const L = R.kocok([0, 3, 4, 5, 6]), P = [[L[0], L[1]], [L[2], L[0]], [L[3], L[2]]], g = P.flatMap(([a, b], i) => [{ s: a }, { s: b }, i === 2 ? '?' : { s: a, i: b }]), [a, b] = P[2];
-  return [{ teks: tikFK, kisi: g }, [{ s: a, i: b }, { s: b, i: a }, { s: a, i: L[0] }, { s: a, i: a }, { s: L[0], i: b }], 'Kolom ketiga menggabungkan dua kolom sebelumnya: kolom pertama menjadi bentuk luar, kolom kedua menjadi bentuk dalam.', 'Buktikan aturannya pada baris pertama, lalu terapkan pada baris terakhir. Urutan luar dan dalam sering ditukar oleh pengecoh.'];
-});
-templat('papancatur', 'TIU', 'Figural', R => {
-  const B = R.kocok([0, 3, 4, 5, 6]).slice(0, 4), w = R.ri(0, 1), f = (s, h) => h ? { s, f: 1 } : { s }, g = []; for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) g.push(r + c === 4 ? '?' : f(B[r], (r + c + w) % 2)); const h = w % 2;
-  return [{ teks: tikFK, kisi: g }, [f(B[2], h), f(B[2], !h), f(B[1], h), f(B[0], h), f(B[3], h)], 'Bentuknya tetap di setiap baris, dan warnanya berselang-seling.', 'Baris menentukan bentuk. Setelah itu warna kotak terakhir sama dengan kotak kiri atas.'];
-});
-
-/* ---------- TWK ---------- */
-// Tabel pasal: [pasal, pokok isi]. Bunyi dicocokkan dengan naskah UUD 1945.
-const PASAL = [
-  ['Pasal 1 ayat (1)', 'negara kesatuan yang berbentuk republik'], ['Pasal 1 ayat (2)', 'kedaulatan berada di tangan rakyat'], ['Pasal 1 ayat (3)', 'Indonesia adalah negara hukum'],
-  ['Pasal 7', 'masa jabatan presiden dan wakil presiden'], ['Pasal 18', 'pemerintahan daerah'], ['Pasal 20A', 'fungsi dan hak DPR'], ['Pasal 22', 'peraturan pemerintah pengganti undang-undang'], ['Pasal 22E', 'pemilihan umum'],
-  ['Pasal 23E', 'Badan Pemeriksa Keuangan'], ['Pasal 24B', 'Komisi Yudisial'], ['Pasal 24C', 'Mahkamah Konstitusi'], ['Pasal 26', 'warga negara dan penduduk'], ['Pasal 27 ayat (1)', 'kesamaan kedudukan dalam hukum dan pemerintahan'],
-  ['Pasal 27 ayat (2)', 'hak atas pekerjaan dan penghidupan yang layak'], ['Pasal 27 ayat (3)', 'hak dan kewajiban dalam upaya pembelaan negara'], ['Pasal 28', 'kemerdekaan berserikat dan berkumpul'], ['Pasal 29 ayat (2)', 'kemerdekaan memeluk agama dan beribadat'],
-  ['Pasal 30 ayat (1)', 'usaha pertahanan dan keamanan negara'], ['Pasal 31 ayat (1)', 'hak mendapat pendidikan'], ['Pasal 31 ayat (4)', 'anggaran pendidikan sekurang-kurangnya 20%'], ['Pasal 32 ayat (2)', 'bahasa daerah sebagai kekayaan budaya nasional'],
-  ['Pasal 33 ayat (1)', 'perekonomian berasas kekeluargaan'], ['Pasal 33 ayat (3)', 'penguasaan bumi, air, dan kekayaan alam'], ['Pasal 34 ayat (1)', 'fakir miskin dan anak telantar'], ['Pasal 35', 'bendera negara'], ['Pasal 36', 'bahasa negara'], ['Pasal 36A', 'lambang negara'], ['Pasal 36B', 'lagu kebangsaan'], ['Pasal 37', 'perubahan UUD'],
-];
-templat('pasal', 'TWK', 'UUD 1945', R => {
-  const [a, ...l] = R.kocok(PASAL).slice(0, 5), t = R.ri(0, 1);
-  return t ? [`Dalam UUD 1945, ketentuan tentang ${a[1]} terdapat pada …`, [a[0], ...l.map(x => `${x[0]}|Tentang ${x[1]}.`)], `${a[0]} mengatur ${a[1]}.`, 'Kelompokkan: 1 bentuk negara, 18 daerah, 19–22B DPR dan DPD, 24 kehakiman, 27–34 warga negara, 35–36C atribut negara, 37 perubahan.'] : [`${a[0]} UUD 1945 mengatur tentang …`, [a[1], ...l.map(x => `${x[1]}|Diatur dalam ${x[0]}.`)], `${a[0]} mengatur ${a[1]}.`, 'Coret dulu pilihan dari bab yang jauh. Angka pasal yang berdekatan biasanya membahas tema yang sama.'];
-});
-const LEMBAGA = [
-  ['Majelis Permusyawaratan Rakyat', 'mengubah dan menetapkan UUD'], ['Dewan Perwakilan Rakyat', 'memegang kekuasaan membentuk undang-undang'], ['Presiden', 'memegang kekuasaan pemerintahan'], ['Mahkamah Agung', 'menguji peraturan di bawah undang-undang terhadap undang-undang'],
-  ['Mahkamah Konstitusi', 'menguji undang-undang terhadap UUD'], ['Komisi Yudisial', 'mengusulkan pengangkatan hakim agung'], ['Badan Pemeriksa Keuangan', 'memeriksa pengelolaan dan tanggung jawab keuangan negara'], ['Dewan Perwakilan Daerah', 'mengajukan rancangan undang-undang yang berkaitan dengan otonomi daerah kepada DPR'],
-];
-templat('lembaga', 'TWK', 'UUD 1945', R => {
-  const [a, ...l] = R.kocok(LEMBAGA).slice(0, 5), t = R.ri(0, 1);
-  return t ? [`Lembaga yang menurut UUD 1945 ${a[1]} adalah …`, [a[0], ...l.map(x => `${x[0]}|Lembaga ini ${x[1]}.`)], `Menurut UUD 1945, ${a[0]} ${a[1]}.`, 'Cari kata kerja di soal: mengubah UUD (MPR), membentuk (DPR), menguji (MA atau MK), mengusulkan hakim agung (KY), memeriksa keuangan (BPK).'] : [`Menurut UUD 1945, ${a[0]} …`, [a[1], ...l.map(x => `${x[1]}|Ini kewenangan ${x[0]}.`)], `${a[0]} ${a[1]}.`, 'MA dan MK paling sering ditukar. MK selalu berurusan dengan undang-undang terhadap UUD.'];
-});
-const SILA = [['pertama', 'bintang', 'Ketuhanan Yang Maha Esa', ['menghormati ibadah pemeluk agama lain', 'tidak memaksakan agama kepada orang lain', 'bekerja sama antarpemeluk agama dalam menjaga kerukunan']], ['kedua', 'rantai', 'Kemanusiaan yang Adil dan Beradab', ['menolong korban kecelakaan tanpa memandang asalnya', 'tidak bersikap semena-mena terhadap orang lain', 'menggalang dana untuk pengungsi di negara lain']], ['ketiga', 'pohon beringin', 'Persatuan Indonesia', ['memakai bahasa Indonesia dalam pertemuan yang dihadiri banyak suku', 'mendahulukan kepentingan bangsa di atas kepentingan golongan', 'bangga memakai produk dalam negeri']], ['keempat', 'kepala banteng', 'Kerakyatan yang Dipimpin oleh Hikmat Kebijaksanaan dalam Permusyawaratan/Perwakilan', ['menerima hasil rapat meskipun usulnya ditolak', 'memakai hak pilih dalam pemilihan ketua RT', 'membahas aturan lingkungan bersama semua warga']], ['kelima', 'padi dan kapas', 'Keadilan Sosial bagi Seluruh Rakyat Indonesia', ['membagi bantuan sesuai kebutuhan tanpa pilih kasih', 'hidup hemat dan tidak bergaya mewah', 'menghargai hasil karya orang lain']]];
-templat('sila', 'TWK', 'Pancasila', R => {
-  const [a, ...l] = R.kocok(SILA), t = R.ri(0, 2), p = R.satu(a[3]);
-  return [[`Sikap “${p}” paling mencerminkan sila …`, [Besar(a[0]), ...l.map(x => `${Besar(x[0])}|Contohnya ${x[3][0]}.`)], `Sikap itu termasuk pengamalan sila ${a[0]}, ${a[2]}.`, 'Cari kata kuncinya: agama (1), menolong sesama (2), bangsa dan persatuan (3), musyawarah atau memilih (4), adil dan karya (5).'], [`Lambang sila ${a[0]} Pancasila adalah …`, [a[1], ...l.map(x => `${x[1]}|Lambang sila ${x[0]}.`)], `Sila ${a[0]}, ${a[2]}, dilambangkan dengan ${a[1]}.`, 'Urutannya: bintang, rantai, beringin, banteng, padi dan kapas.'], [`Pada perisai Garuda Pancasila, ${a[1]} melambangkan sila …`, [a[2], ...l.map(x => `${x[2]}|Lambangnya ${x[1]}.`)], `${Besar(a[1])} melambangkan sila ${a[0]}, yaitu ${a[2]}.`, 'Beringin tempat berteduh bersama (persatuan), banteng suka berkumpul (musyawarah).']][t];
-});
-const TOKOH = [['Sayuti Melik', 'mengetik naskah proklamasi'], ['Fatmawati', 'menjahit bendera pusaka'], ['Mohammad Natsir', 'mengajukan Mosi Integral tahun 1950'], ['Wage Rudolf Supratman', 'menciptakan lagu Indonesia Raya'], ['Mpu Tantular', 'menulis kakawin Sutasoma'], ['Soetomo', 'mendirikan Budi Utomo bersama pelajar STOVIA'], ['Ki Hajar Dewantara', 'mendirikan Taman Siswa'], ['Djuanda Kartawidjaja', 'mengumumkan deklarasi tentang wilayah perairan Indonesia tahun 1957'], ['Laksamana Maeda', 'menyediakan rumahnya untuk perumusan naskah proklamasi']];
-templat('tokoh', 'TWK', 'Sejarah dan NKRI', R => {
-  const [a, ...l] = R.kocok(TOKOH).slice(0, 5), t = R.ri(0, 1);
-  return t ? [`Tokoh yang ${a[1]} adalah …`, [a[0], ...l.map(x => `${x[0]}|Perannya ${x[1]}.`)], `${a[0]} ${a[1]}.`, 'Pasangkan tokoh dengan satu kata kerja: mengetik, menjahit, menciptakan, mendirikan, mengajukan.'] : [`Peran ${a[0]} dalam sejarah Indonesia adalah …`, [a[1], ...l.map(x => `${x[1]}|Ini peran ${x[0]}.`)], `${a[0]} ${a[1]}.`, 'Coret peran yang zamannya jauh berbeda. Biasanya langsung tersisa dua atau tiga pilihan.'];
-});
-templat('gariswaktu', 'TWK', 'Sejarah dan NKRI', R => {
-  const T = [['Berdirinya Budi Utomo', 1908], ['Sumpah Pemuda', 1928], ['Proklamasi Kemerdekaan', 1945], ['Serangan Umum 1 Maret', 1949], ['Kembali ke negara kesatuan', 1950], ['Konferensi Asia Afrika', 1955], ['Deklarasi Djuanda', 1957], ['Dekrit Presiden 5 Juli', 1959], ['Pepera di Irian Barat', 1969], ['Perubahan pertama UUD 1945', 1999]];
-  const p = R.kocok(T).slice(0, 3).sort((a, b) => a[1] - b[1]), U = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 1, 0]].map(u => u.map(i => p[i][0]).join(' – '));
-  return ['Urutan peristiwa dari yang paling awal adalah …', U, `${p.map(x => `${x[0]} (${x[1]})`).join(', ')}.`, 'Tentukan peristiwa paling awal dulu, lalu coret pilihan yang tidak diawali peristiwa itu.'];
-});
-templat('awalandi', 'TWK', 'Bahasa Indonesia', R => {
-  const [s, k, t] = R.satu([['Dokumen itu', 'simpan', 'atas lemari'], ['Surat undangan', 'letakkan', 'dalam map'], ['Poster kegiatan', 'pasang', 'depan kantor'], ['Kendaraan tamu', 'parkir', 'samping gedung'], ['Kursi tambahan', 'tata', 'belakang aula'], ['Berkas pelamar', 'kumpulkan', 'ruang rapat'], ['Formulir', 'isi', 'loket pertama'], ['Kotak saran', 'taruh', 'dekat pintu']]);
-  const f = (a, b) => `${s} ${a ? 'di' : 'di '}${k} ${b ? 'di ' : 'di'}${t}.`;
-  return ['Penulisan yang tepat sesuai ejaan terdapat pada kalimat …', [f(1, 1), f(0, 1) + `|“Di${k}” kata kerja pasif, jadi dirangkai.`, f(1, 0) + `|“Di ${t.split(' ')[0]}” menunjukkan tempat, jadi dipisah.`, f(0, 0) + '|Kedua penulisannya terbalik.', `${s} di-${k} di ${t}.|Awalan tidak memakai tanda hubung.`], `“Di${k}” adalah kata kerja, jadi dirangkai. “Di ${t}” menunjukkan tempat, jadi dipisah.`, 'Uji dengan awalan “me-”. Jika bisa diganti menjadi kata kerja aktif, tulis serangkai.'];
-});
-templat('pasangankata', 'TWK', 'Bahasa Indonesia', R => {
-  const K = [['bukan', 'melainkan', x => `${x[0]} bukan ${x[1]}, … ${x[2]}.`, [['Yang dibahas', 'anggaran', 'jadwal kegiatan'], ['Tujuan rapat ini', 'mencari kesalahan', 'mencari penyelesaian'], ['Ia', 'staf magang', 'pegawai tetap']]], ['tidak', 'tetapi', x => `${x[0]} tidak ${x[1]}, … ${x[2]}.`, [['Usul itu', 'ditolak', 'ditunda'], ['Kantor itu', 'besar', 'tertata rapi'], ['Hasilnya', 'sempurna', 'cukup memuaskan']]], ['baik', 'maupun', x => `Baik ${x[0]} … ${x[1]} ${x[2]}.`, [['pimpinan', 'staf', 'wajib mengikuti apel'], ['warga', 'petugas', 'harus menjaga kebersihan']]], ['tidak hanya', 'tetapi juga', x => `${x[0]} tidak hanya ${x[1]}, … ${x[2]}.`, [['Pelatihan itu', 'menambah ilmu', 'memperluas jaringan'], ['Aplikasi ini', 'cepat', 'mudah dipakai']]], ['antara', 'dan', x => `Perjanjian antara ${x[0]} … ${x[1]} ${x[2]}.`, [['kedua desa', 'pemerintah kabupaten', 'sudah ditandatangani'], ['penjual', 'pembeli', 'harus dibuat tertulis']]]];
-  const a = R.satu(K), l = R.kocok(['melainkan', 'tetapi', 'maupun', 'tetapi juga', 'dan', 'sehingga', 'dengan'].filter(x => x !== a[1] && !(a[1].startsWith('tetapi') && x.startsWith('tetapi')))).slice(0, 4);
-  return [`${a[2](R.satu(a[3]))}<br><br>Kata yang tepat untuk mengisi titik-titik adalah …`, [a[1], ...l], `Kata “${a[0]}” berpasangan dengan “${a[1]}”.`, 'Hafalkan pasangannya: bukan – melainkan, tidak – tetapi, baik – maupun, tidak hanya – tetapi juga, antara – dan.'];
-});
-
-/* ---------- SKB ---------- */
-// Tabel istilah per rumpun: [istilah, ciri]. Definisi diringkas dari undang-undang yang disebut.
-const ISTILAH = [
-  ['Pelayanan dan administrasi', 'Menurut UU Nomor 43 Tahun 2009, arsip', '', [['aktif', 'frekuensi penggunaannya tinggi atau terus-menerus'], ['inaktif', 'frekuensi penggunaannya telah menurun'], ['statis', 'memiliki nilai kesejarahan dan berketerangan dipermanenkan'], ['vital', 'menjadi persyaratan dasar kelangsungan operasional pencipta arsip'], ['terjaga', 'berkaitan dengan keberadaan dan kelangsungan hidup bangsa dan negara']], 'Aktif dan inaktif dibedakan oleh frekuensi pakai, statis oleh nilai sejarah, vital oleh kelangsungan operasi.'],
-  ['Pelayanan dan administrasi', 'Menurut UU Nomor 30 Tahun 2014, istilah untuk', '', [['atribusi', 'pemberian kewenangan oleh UUD 1945 atau undang-undang'], ['delegasi', 'pelimpahan kewenangan dengan tanggung jawab beralih ke penerima'], ['mandat', 'pelimpahan kewenangan dengan tanggung jawab tetap pada pemberi'], ['dispensasi', 'persetujuan yang menjadi pengecualian terhadap larangan atau perintah'], ['konsesi', 'persetujuan dari kesepakatan pengelolaan fasilitas umum atau sumber daya alam'], ['diskresi', 'keputusan untuk mengatasi persoalan konkret saat aturan tidak mengatur atau tidak jelas']], 'Tiga sumber wewenang: atribusi diberi undang-undang, delegasi pindah tanggung jawab, mandat tetap pada pemberi.'],
-  ['Pemerintahan dan regulasi', 'Menurut UU Nomor 23 Tahun 2014, istilah untuk', '', [['desentralisasi', 'penyerahan urusan pemerintahan oleh pusat kepada daerah otonom'], ['dekonsentrasi', 'pelimpahan sebagian urusan pusat kepada gubernur sebagai wakil pemerintah pusat'], ['tugas pembantuan', 'penugasan kepada daerah otonom untuk melaksanakan sebagian urusan'], ['urusan absolut', 'urusan yang sepenuhnya menjadi kewenangan pemerintah pusat'], ['urusan konkuren', 'urusan yang dibagi antara pusat, provinsi, dan kabupaten/kota']], 'Penyerahan = desentralisasi, pelimpahan = dekonsentrasi, penugasan = tugas pembantuan.'],
-  ['Keuangan dan kinerja', 'Istilah pemeriksaan atau pengendalian untuk', '', [['pemeriksaan keuangan', 'pemeriksaan atas laporan keuangan'], ['pemeriksaan kinerja', 'pemeriksaan atas aspek ekonomi, efisiensi, dan efektivitas'], ['pemeriksaan dengan tujuan tertentu', 'pemeriksaan di luar pemeriksaan keuangan dan kinerja'], ['penilaian risiko', 'unsur SPIP berupa pengenalan dan analisis kemungkinan kejadian yang mengancam tujuan'], ['pemantauan pengendalian intern', 'unsur SPIP berupa penilaian mutu pengendalian dari waktu ke waktu']], 'Tiga jenis pemeriksaan BPK: keuangan (laporannya), kinerja (hasil dan hematnya), tujuan tertentu (selain keduanya).'],
-];
-ISTILAH.forEach(([sub, awal, , l, t], n) => templat('istilah' + 'abcd'[n], 'SKB', sub, R => {
-  const [a, ...k] = R.kocok(l).slice(0, 5), arsip = n === 0;
-  return R.ri(0, 1) ? [`${awal} ${arsip ? 'yang ' : ''}“${a[1]}” ${arsip ? 'disebut arsip' : 'adalah'} …`, [a[0], ...k.map(x => `${x[0]}|Cirinya: ${x[1]}.`)], `Ciri ${arsip ? 'arsip ' : ''}${a[0]}: ${a[1]}.`, t] : [`Ciri ${arsip ? 'arsip ' : ''}${a[0]} adalah …`, [a[1], ...k.map(x => `${x[1]}|Ini ciri ${arsip ? 'arsip ' : ''}${x[0]}.`)], `Ciri ${arsip ? 'arsip ' : ''}${a[0]}: ${a[1]}.`, t];
-}));
-const URUSAN = [['absolut', ['politik luar negeri', 'pertahanan', 'keamanan', 'yustisi', 'moneter dan fiskal nasional', 'agama']], ['wajib pelayanan dasar', ['pendidikan', 'kesehatan', 'pekerjaan umum dan penataan ruang', 'perumahan rakyat dan kawasan permukiman', 'sosial']], ['wajib nonpelayanan dasar', ['tenaga kerja', 'pangan', 'pertanahan', 'lingkungan hidup', 'perhubungan', 'komunikasi dan informatika', 'penanaman modal']], ['pilihan', ['kelautan dan perikanan', 'pariwisata', 'pertanian', 'kehutanan', 'perdagangan', 'perindustrian', 'transmigrasi']]];
-templat('urusan', 'SKB', 'Pemerintahan dan regulasi', R => {
-  const [a, ...l] = R.kocok(URUSAN), s = l.flatMap(x => x[1].map(y => [y, x[0]])), k = R.kocok(s).slice(0, 4), b = R.satu(a[1]);
-  return [`Yang termasuk urusan pemerintahan ${a[0]} menurut UU Nomor 23 Tahun 2014 adalah …`, [b, ...k.map(x => `${x[0]}|Ini urusan ${x[1]}.`)], `Urusan ${a[0]} antara lain ${a[1].slice(0, 5).join(', ')}.`, 'Absolut milik pusat, pelayanan dasar menyangkut kebutuhan pokok warga, dan pilihan bergantung pada potensi daerah.'];
-});
-const DISIPLIN = [['ringan', ['teguran lisan', 'teguran tertulis', 'pernyataan tidak puas secara tertulis']], ['sedang', ['pemotongan tunjangan kinerja 25% selama 6 bulan', 'pemotongan tunjangan kinerja 25% selama 9 bulan', 'pemotongan tunjangan kinerja 25% selama 12 bulan']], ['berat', ['penurunan jabatan setingkat lebih rendah selama 12 bulan', 'pembebasan dari jabatan menjadi jabatan pelaksana selama 12 bulan', 'pemberhentian dengan hormat tidak atas permintaan sendiri']]];
-templat('disiplin', 'SKB', 'Manajemen ASN', R => {
-  const [a, b, c] = R.kocok(DISIPLIN), k = R.kocok([...b[1].map(x => [x, b[0]]), ...c[1].map(x => [x, c[0]])]).slice(0, 4);
-  return [`Menurut PP Nomor 94 Tahun 2021, yang termasuk hukuman disiplin tingkat ${a[0]} adalah …`, [R.satu(a[1]), ...k.map(x => `${x[0]}|Ini tingkat ${x[1]}.`)], `Hukuman tingkat ${a[0]}: ${a[1].join('; ')}.`, 'Ringan = kata-kata, sedang = uang, berat = jabatan.'];
-});
-templat('jabatan', 'SKB', 'Manajemen ASN', R => {
-  const M = ['jabatan pimpinan tinggi utama', 'jabatan pimpinan tinggi madya', 'jabatan pimpinan tinggi pratama', 'jabatan administrator', 'jabatan pengawas'], N = ['jabatan fungsional', 'jabatan pelaksana'];
-  return [`Menurut UU Nomor 20 Tahun 2023, yang termasuk jabatan nonmanajerial adalah …`, [R.satu(N), ...R.kocok(M).slice(0, 4).map(x => x + '|Ini jabatan manajerial.')], 'Jabatan nonmanajerial hanya dua: fungsional dan pelaksana.', 'Manajerial berarti memimpin unit. Tiga jenjang pimpinan tinggi, administrator, dan pengawas semuanya manajerial.'];
-});
-templat('swot', 'SKB', 'Keuangan dan kinerja', R => {
-  const S = [['kekuatan (strength)', 'dari dalam dan menguntungkan', ['pegawai unit ini sudah terlatih memakai aplikasi terbaru', 'instansi memiliki gedung layanan yang luas dan mudah dijangkau', 'prosedur kerja unit sudah tertata dan terdokumentasi']], ['kelemahan (weakness)', 'dari dalam dan merugikan', ['jumlah petugas loket di unit ini kurang', 'peralatan kantor sudah tua dan sering rusak', 'arsip unit belum tertata']], ['peluang (opportunity)', 'dari luar dan menguntungkan', ['jaringan internet di wilayah itu makin luas berkat program pusat', 'perguruan tinggi setempat menawarkan kerja sama', 'minat masyarakat terhadap layanan daring meningkat']], ['ancaman (threat)', 'dari luar dan merugikan', ['serangan siber terhadap situs pemerintah makin sering', 'cuaca ekstrem sering memutus jalan menuju kantor layanan', 'harga bahan bangunan naik di pasaran']]], [a, ...l] = R.kocok(S), k = R.satu(a[2]);
-  return [`Dalam analisis SWOT sebuah instansi ditemukan bahwa ${k}. Kondisi ini termasuk …`, [a[0], ...l.map(x => `${x[0]}|Ini berasal ${x[1]}.`), 'sasaran strategis|Ini hasil perencanaan, bukan unsur SWOT.'], `Kondisi itu berasal ${a[1]}.`, 'Ajukan dua pertanyaan: dari dalam atau luar, lalu menguntungkan atau merugikan.'];
-});
-templat('risiko', 'SKB', 'Keuangan dan kinerja', R => {
-  const N = R.kocok(['kebocoran data', 'keterlambatan pengadaan', 'kerusakan peralatan', 'kesalahan pencatatan', 'pemadaman listrik', 'kekurangan petugas']).slice(0, 5), s = N.map(n => [n, R.ri(1, 5), R.ri(1, 5)]), v = s.map(x => x[1] * x[2]), m = Math.max(...v); if (v.filter(x => x === m).length > 1) return null;
-  const i = v.indexOf(m), o = s.map((x, j) => `${Besar(x[0])}|Tingkat risikonya ${x[1]} × ${x[2]} = ${v[j]}.`);
-  return [`Tingkat risiko dihitung dari kemungkinan × dampak.<br>${s.map(x => `${Besar(x[0])}: kemungkinan ${x[1]}, dampak ${x[2]}`).join('<br>')}<br><br>Risiko yang harus ditangani lebih dulu adalah …`, [Besar(N[i]), ...o.filter((_, j) => j !== i)], `${Besar(N[i])} memiliki tingkat risiko tertinggi: ${s[i][1]} × ${s[i][2]} = ${m}.`, 'Kalikan, jangan dijumlahkan. Mulai dari baris yang kedua angkanya sama-sama besar.'];
-});
-templat('capaian', 'SKB', 'Keuangan dan kinerja', R => {
-  const t = R.ri(4, 40) * 10, p = R.satu([60, 70, 75, 80, 85, 90, 95, 105, 110, 120, 125]), r = t * p / 100, [x, u] = R.satu([['berkas yang diselesaikan', 'berkas'], ['pegawai yang dilatih', 'orang'], ['desa yang didampingi', 'desa'], ['izin yang diterbitkan', 'izin']]); if (!Number.isInteger(r)) return null;
-  return [`Target ${x} adalah ${angka(t)} ${u}, dan realisasinya ${angka(r)} ${u}. Persentase capaian kinerjanya adalah …`, lima(p, [[Math.round(t / r * 100), 'Pembilang dan penyebutnya tertukar.'], [Math.abs(100 - p), 'Ini selisihnya dari target.']], v => v + '%', 5), `${angka(r)} ÷ ${angka(t)} × 100% = ${p}%.`, `10% dari target adalah ${angka(t / 10)}. Hitung berapa kali muat di realisasi.`];
 });
